@@ -1,0 +1,149 @@
+{
+  "id": "semiconductor",
+  "name": "半导体",
+  "nameEn": "Semiconductor",
+  "description": "半导体产业链涵盖上游设备与材料、中游芯片设计与制造（晶圆代工）、下游封装测试与终端应用",
+  "segments": [
+    {
+      "id": "equipment",
+      "name": "半导体设备",
+      "tier": "upstream",
+      "subTier": "equipment",
+      "description": "光刻机、刻蚀机、薄膜沉积等半导体制造核心设备",
+      "bargainingPower": {
+        "level": "high",
+        "score": 9,
+        "factors": ["极高技术壁垒", "全球寡头垄断", "国产替代空间大", "客户切换成本极高"]
+      },
+      "profitMarginRange": [0.30, 0.55],
+      "companies": [
+        { "symbol": "002371", "name": "北方华创", "role": "国产半导体设备龙头", "marketShare": 0.05, "listed": true },
+        { "symbol": "688012", "name": "中微公司", "role": "刻蚀设备龙头", "listed": true },
+        { "symbol": "300236", "name": "上海新阳", "role": "半导体材料+设备", "listed": true }
+      ],
+      "position": { "x": 0, "y": 100 }
+    },
+    {
+      "id": "materials",
+      "name": "半导体材料",
+      "tier": "upstream",
+      "subTier": "materials",
+      "description": "硅片、光刻胶、特种气体、CMP抛光液等芯片制造材料",
+      "bargainingPower": {
+        "level": "medium",
+        "score": 6,
+        "factors": ["品类多且分散", "部分材料被日韩垄断", "国产化率逐步提升"]
+      },
+      "profitMarginRange": [0.20, 0.45],
+      "companies": [
+        { "symbol": "688396", "name": "华润微", "role": "功率半导体IDM", "listed": true },
+        { "symbol": "300346", "name": "南大光电", "role": "光刻胶+MO源", "listed": true },
+        { "symbol": "688036", "name": "传音控股", "role": "新兴市场手机（终端需求）", "listed": true }
+      ],
+      "position": { "x": 0, "y": 300 }
+    },
+    {
+      "id": "chip-design",
+      "name": "芯片设计",
+      "tier": "midstream",
+      "subTier": "design",
+      "description": "集成电路设计，包括数字芯片、模拟芯片、存储芯片等",
+      "bargainingPower": {
+        "level": "high",
+        "score": 8,
+        "factors": ["轻资产高毛利", "IP壁垒深", "人才稀缺", "细分赛道龙头效应强"]
+      },
+      "profitMarginRange": [0.30, 0.60],
+      "companies": [
+        { "symbol": "688981", "name": "中芯国际", "role": "国内最大晶圆代工", "listed": true },
+        { "symbol": "603986", "name": "兆易创新", "role": "存储+MCU芯片龙头", "listed": true },
+        { "symbol": "688008", "name": "澜起科技", "role": "内存接口芯片龙头", "listed": true }
+      ],
+      "position": { "x": 400, "y": 100 }
+    },
+    {
+      "id": "foundry",
+      "name": "晶圆代工",
+      "tier": "midstream",
+      "subTier": "manufacturing",
+      "description": "晶圆制造代工，将芯片设计转化为实际芯片的核心环节",
+      "bargainingPower": {
+        "level": "high",
+        "score": 9,
+        "factors": ["重资产高投入", "技术节点竞争", "产能即话语权", "全球产能紧张"]
+      },
+      "profitMarginRange": [0.20, 0.45],
+      "companies": [
+        { "symbol": "688981", "name": "中芯国际", "role": "国内晶圆代工龙头", "marketShare": 0.06, "listed": true },
+        { "symbol": "688396", "name": "华润微", "role": "特色工艺代工", "listed": true }
+      ],
+      "position": { "x": 400, "y": 300 }
+    },
+    {
+      "id": "packaging-testing",
+      "name": "封装测试",
+      "tier": "downstream",
+      "subTier": "packaging",
+      "description": "芯片的封装、测试与成品交付",
+      "bargainingPower": {
+        "level": "low",
+        "score": 4,
+        "factors": ["技术壁垒相对低", "劳动密集", "先进封装成为新增长点"]
+      },
+      "profitMarginRange": [0.10, 0.25],
+      "companies": [
+        { "symbol": "002185", "name": "长电科技", "role": "封测全球前三", "marketShare": 0.10, "listed": true },
+        { "symbol": "002156", "name": "通富微电", "role": "先进封装龙头", "listed": true },
+        { "symbol": "603005", "name": "晶方科技", "role": "传感器封装", "listed": true }
+      ],
+      "position": { "x": 800, "y": 200 }
+    }
+  ],
+  "edges": [
+    { "id": "e1", "source": "equipment", "target": "foundry", "label": "制造设备", "type": "supply" },
+    { "id": "e2", "source": "materials", "target": "foundry", "label": "硅片/光刻胶/气体", "type": "supply" },
+    { "id": "e3", "source": "chip-design", "target": "foundry", "label": "设计版图(GDSII)", "type": "supply" },
+    { "id": "e4", "source": "foundry", "target": "packaging-testing", "label": "晶圆", "type": "supply" }
+  ],
+  "keyVariables": [
+    {
+      "id": "kv1",
+      "name": "全球半导体销售额",
+      "description": "SIA 全球半导体月度销售数据",
+      "unit": "亿美元",
+      "dataSourceKey": "global_semi_sales",
+      "impactDescription": "反映全球半导体景气周期，上升期利好全产业链",
+      "direction": "positive"
+    },
+    {
+      "id": "kv2",
+      "name": "晶圆代工产能利用率",
+      "description": "主要代工厂的产能利用率",
+      "unit": "%",
+      "dataSourceKey": "foundry_utilization_rate",
+      "impactDescription": "利用率>90%时代工涨价动力强，利好设备和材料",
+      "direction": "positive"
+    },
+    {
+      "id": "kv3",
+      "name": "国产化率",
+      "description": "国内半导体设备/材料国产化替代进度",
+      "unit": "%",
+      "dataSourceKey": "domestic_substitution_rate",
+      "impactDescription": "国产化提速直接利好国内设备和材料厂商",
+      "direction": "positive"
+    }
+  ],
+  "profitDistribution": [
+    { "segmentId": "equipment", "segmentName": "半导体设备", "tier": "upstream", "profitShare": 0.20, "grossMargin": 0.45, "trend": "expanding" },
+    { "segmentId": "materials", "segmentName": "半导体材料", "tier": "upstream", "profitShare": 0.10, "grossMargin": 0.30, "trend": "expanding" },
+    { "segmentId": "chip-design", "segmentName": "芯片设计", "tier": "midstream", "profitShare": 0.30, "grossMargin": 0.50, "trend": "stable" },
+    { "segmentId": "foundry", "segmentName": "晶圆代工", "tier": "midstream", "profitShare": 0.25, "grossMargin": 0.35, "trend": "stable" },
+    { "segmentId": "packaging-testing", "segmentName": "封装测试", "tier": "downstream", "profitShare": 0.15, "grossMargin": 0.18, "trend": "expanding" }
+  ],
+  "metadata": {
+    "version": 1,
+    "source": "template",
+    "lastUpdated": "2026-05-16"
+  }
+}

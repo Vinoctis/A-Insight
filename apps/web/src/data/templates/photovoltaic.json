@@ -1,0 +1,147 @@
+{
+  "id": "photovoltaic",
+  "name": "光伏",
+  "nameEn": "Photovoltaic",
+  "description": "光伏产业链涵盖上游硅料生产、中游硅片/电池片/组件制造、下游电站开发与运营",
+  "segments": [
+    {
+      "id": "polysilicon",
+      "name": "硅料",
+      "tier": "upstream",
+      "subTier": "raw_material",
+      "description": "多晶硅料生产，光伏产业链最上游的核心原材料",
+      "bargainingPower": {
+        "level": "high",
+        "score": 8,
+        "factors": ["产能扩张周期长（18-24月）", "技术壁垒高", "寡头格局"]
+      },
+      "profitMarginRange": [0.25, 0.60],
+      "companies": [
+        { "symbol": "600438", "name": "通威股份", "role": "硅料+电池片双龙头", "marketShare": 0.20, "listed": true },
+        { "symbol": "688599", "name": "天合光能", "role": "一体化光伏龙头", "listed": true },
+        { "symbol": "002129", "name": "TCL中环", "role": "硅片龙头", "listed": true }
+      ],
+      "position": { "x": 0, "y": 200 }
+    },
+    {
+      "id": "wafer",
+      "name": "硅片",
+      "tier": "midstream",
+      "subTier": "materials",
+      "description": "将多晶硅拉棒/铸锭后切割为硅片，单晶/多晶两条路线",
+      "bargainingPower": {
+        "level": "high",
+        "score": 7,
+        "factors": ["双寡头格局（隆基+中环）", "设备投资门槛高", "技术迭代快"]
+      },
+      "profitMarginRange": [0.15, 0.35],
+      "companies": [
+        { "symbol": "601012", "name": "隆基绿能", "role": "单晶硅片全球龙头", "marketShare": 0.30, "listed": true },
+        { "symbol": "002129", "name": "TCL中环", "role": "硅片双寡头之一", "marketShare": 0.25, "listed": true }
+      ],
+      "position": { "x": 350, "y": 100 }
+    },
+    {
+      "id": "solar-cell",
+      "name": "电池片",
+      "tier": "midstream",
+      "subTier": "manufacturing",
+      "description": "将硅片加工为具有光电转换能力的太阳能电池片",
+      "bargainingPower": {
+        "level": "medium",
+        "score": 5,
+        "factors": ["技术路线竞争激烈（PERC→TOPCon→HJT）", "产能过剩风险", "差异化来自转换效率"]
+      },
+      "profitMarginRange": [0.05, 0.20],
+      "companies": [
+        { "symbol": "600438", "name": "通威股份", "role": "电池片出货量第一", "marketShare": 0.15, "listed": true },
+        { "symbol": "002459", "name": "晶澳科技", "role": "一体化电池片龙头", "listed": true }
+      ],
+      "position": { "x": 350, "y": 300 }
+    },
+    {
+      "id": "module",
+      "name": "组件",
+      "tier": "midstream",
+      "subTier": "assembly",
+      "description": "将电池片封装为光伏组件，面向终端客户的成品环节",
+      "bargainingPower": {
+        "level": "medium",
+        "score": 5,
+        "factors": ["品牌和渠道重要", "价格竞争激烈", "一体化趋势明显"]
+      },
+      "profitMarginRange": [0.08, 0.18],
+      "companies": [
+        { "symbol": "601012", "name": "隆基绿能", "role": "组件出货全球前三", "listed": true },
+        { "symbol": "688599", "name": "天合光能", "role": "组件出货全球前三", "listed": true },
+        { "symbol": "002459", "name": "晶澳科技", "role": "组件出货全球前五", "listed": true }
+      ],
+      "position": { "x": 650, "y": 200 }
+    },
+    {
+      "id": "power-station",
+      "name": "电站开发",
+      "tier": "downstream",
+      "subTier": "application",
+      "description": "集中式/分布式光伏电站的开发、建设与运营",
+      "bargainingPower": {
+        "level": "low",
+        "score": 4,
+        "factors": ["政策补贴依赖", "资金密集", "并网审批约束"]
+      },
+      "profitMarginRange": [0.10, 0.25],
+      "companies": [
+        { "symbol": "300274", "name": "阳光电源", "role": "逆变器+电站开发", "listed": true },
+        { "symbol": "601877", "name": "正泰电器", "role": "分布式光伏龙头", "listed": true }
+      ],
+      "position": { "x": 950, "y": 200 }
+    }
+  ],
+  "edges": [
+    { "id": "e1", "source": "polysilicon", "target": "wafer", "label": "多晶硅", "type": "supply" },
+    { "id": "e2", "source": "wafer", "target": "solar-cell", "label": "硅片", "type": "supply" },
+    { "id": "e3", "source": "solar-cell", "target": "module", "label": "电池片", "type": "supply" },
+    { "id": "e4", "source": "module", "target": "power-station", "label": "光伏组件", "type": "supply" }
+  ],
+  "keyVariables": [
+    {
+      "id": "kv1",
+      "name": "硅料价格",
+      "description": "多晶硅致密料成交均价",
+      "unit": "元/kg",
+      "dataSourceKey": "polysilicon_price",
+      "impactDescription": "硅料价格下跌利好中下游，挤压上游利润",
+      "direction": "negative"
+    },
+    {
+      "id": "kv2",
+      "name": "组件排产量",
+      "description": "主要组件厂月度排产计划",
+      "unit": "GW",
+      "dataSourceKey": "module_production_schedule",
+      "impactDescription": "排产量反映短期需求景气度",
+      "direction": "positive"
+    },
+    {
+      "id": "kv3",
+      "name": "光伏装机量",
+      "description": "国内光伏新增装机容量",
+      "unit": "GW",
+      "dataSourceKey": "pv_installation_monthly",
+      "impactDescription": "装机量是全产业链需求的终端验证",
+      "direction": "positive"
+    }
+  ],
+  "profitDistribution": [
+    { "segmentId": "polysilicon", "segmentName": "硅料", "tier": "upstream", "profitShare": 0.35, "grossMargin": 0.40, "trend": "compressing" },
+    { "segmentId": "wafer", "segmentName": "硅片", "tier": "midstream", "profitShare": 0.20, "grossMargin": 0.25, "trend": "stable" },
+    { "segmentId": "solar-cell", "segmentName": "电池片", "tier": "midstream", "profitShare": 0.10, "grossMargin": 0.10, "trend": "compressing" },
+    { "segmentId": "module", "segmentName": "组件", "tier": "midstream", "profitShare": 0.15, "grossMargin": 0.12, "trend": "stable" },
+    { "segmentId": "power-station", "segmentName": "电站开发", "tier": "downstream", "profitShare": 0.20, "grossMargin": 0.18, "trend": "expanding" }
+  ],
+  "metadata": {
+    "version": 1,
+    "source": "template",
+    "lastUpdated": "2026-05-16"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "id": "lithium-battery",
+  "name": "锂电池",
+  "nameEn": "Lithium Battery",
+  "description": "锂电池产业链涵盖上游锂矿资源开采与加工、中游电池材料与电芯制造、下游新能源汽车与储能应用",
+  "segments": [
+    {
+      "id": "lithium-mining",
+      "name": "锂矿开采",
+      "tier": "upstream",
+      "subTier": "raw_material",
+      "description": "锂辉石、盐湖卤水等锂资源的开采与初加工",
+      "bargainingPower": {
+        "level": "high",
+        "score": 8,
+        "factors": ["资源稀缺性", "开采周期长（3-5年）", "集中度高（CR3>50%）"]
+      },
+      "profitMarginRange": [0.30, 0.55],
+      "companies": [
+        { "symbol": "002460", "name": "赣锋锂业", "role": "全球锂资源龙头", "marketShare": 0.12, "listed": true },
+        { "symbol": "002466", "name": "天齐锂业", "role": "锂矿+锂盐一体化", "marketShare": 0.10, "listed": true },
+        { "symbol": "600392", "name": "盛新锂能", "role": "锂盐加工", "listed": true }
+      ],
+      "position": { "x": 0, "y": 200 }
+    },
+    {
+      "id": "cathode-material",
+      "name": "正极材料",
+      "tier": "midstream",
+      "subTier": "materials",
+      "description": "三元材料（NCM/NCA）、磷酸铁锂（LFP）等正极活性材料制造",
+      "bargainingPower": {
+        "level": "medium",
+        "score": 5,
+        "factors": ["技术壁垒中等", "上下游双重挤压", "产品差异化有限"]
+      },
+      "profitMarginRange": [0.08, 0.18],
+      "companies": [
+        { "symbol": "300073", "name": "当升科技", "role": "三元正极龙头", "marketShare": 0.08, "listed": true },
+        { "symbol": "002709", "name": "天赐材料", "role": "电解液龙头", "listed": true },
+        { "symbol": "603659", "name": "璞泰来", "role": "负极材料龙头", "listed": true }
+      ],
+      "position": { "x": 400, "y": 100 }
+    },
+    {
+      "id": "cell-manufacturing",
+      "name": "电芯制造",
+      "tier": "midstream",
+      "subTier": "manufacturing",
+      "description": "方形、圆柱、软包电芯的制造与组装",
+      "bargainingPower": {
+        "level": "high",
+        "score": 9,
+        "factors": ["极高技术壁垒", "规模效应显著", "CR2>50%", "客户切换成本高"]
+      },
+      "profitMarginRange": [0.15, 0.28],
+      "companies": [
+        { "symbol": "300750", "name": "宁德时代", "role": "全球动力电池龙头", "marketShare": 0.37, "listed": true },
+        { "symbol": "002594", "name": "比亚迪", "role": "电池+整车一体化", "marketShare": 0.16, "listed": true },
+        { "symbol": "688006", "name": "杭可科技", "role": "电池设备龙头", "listed": true }
+      ],
+      "position": { "x": 400, "y": 300 }
+    },
+    {
+      "id": "ev-application",
+      "name": "新能源汽车",
+      "tier": "downstream",
+      "subTier": "application",
+      "description": "纯电动、插电混动等新能源汽车整车制造与销售",
+      "bargainingPower": {
+        "level": "medium",
+        "score": 6,
+        "factors": ["品牌溢价能力", "终端定价权", "但竞争激烈价格战频发"]
+      },
+      "profitMarginRange": [0.05, 0.20],
+      "companies": [
+        { "symbol": "002594", "name": "比亚迪", "role": "新能源整车龙头", "marketShare": 0.35, "listed": true },
+        { "symbol": "601127", "name": "赛力斯", "role": "问界品牌", "listed": true },
+        { "symbol": "600733", "name": "北汽蓝谷", "role": "北汽新能源", "listed": true }
+      ],
+      "position": { "x": 800, "y": 100 }
+    },
+    {
+      "id": "energy-storage",
+      "name": "储能系统",
+      "tier": "downstream",
+      "subTier": "application",
+      "description": "电化学储能系统集成、工商业储能、户用储能",
+      "bargainingPower": {
+        "level": "low",
+        "score": 4,
+        "factors": ["市场早期竞争混乱", "价格敏感", "政策依赖性强"]
+      },
+      "profitMarginRange": [0.08, 0.15],
+      "companies": [
+        { "symbol": "300274", "name": "阳光电源", "role": "储能逆变器+系统集成", "listed": true },
+        { "symbol": "300014", "name": "亿纬锂能", "role": "储能电芯", "listed": true }
+      ],
+      "position": { "x": 800, "y": 300 }
+    }
+  ],
+  "edges": [
+    { "id": "e1", "source": "lithium-mining", "target": "cathode-material", "label": "碳酸锂/氢氧化锂", "type": "supply" },
+    { "id": "e2", "source": "cathode-material", "target": "cell-manufacturing", "label": "正极/负极/电解液", "type": "supply" },
+    { "id": "e3", "source": "cell-manufacturing", "target": "ev-application", "label": "电池包/模组", "type": "supply" },
+    { "id": "e4", "source": "cell-manufacturing", "target": "energy-storage", "label": "储能电芯", "type": "supply" }
+  ],
+  "keyVariables": [
+    {
+      "id": "kv1",
+      "name": "碳酸锂价格",
+      "description": "电池级碳酸锂现货均价，直接影响电池成本",
+      "unit": "万元/吨",
+      "dataSourceKey": "spot_price_lithium_carbonate",
+      "impactDescription": "价格上涨利好上游锂矿企业，挤压中下游利润",
+      "direction": "positive"
+    },
+    {
+      "id": "kv2",
+      "name": "新能源汽车月销量",
+      "description": "国内新能源汽车月度零售销量",
+      "unit": "万辆",
+      "dataSourceKey": "nev_monthly_sales",
+      "impactDescription": "销量增长拉动全链条需求",
+      "direction": "positive"
+    },
+    {
+      "id": "kv3",
+      "name": "动力电池装机量",
+      "description": "国内动力电池月度装机量",
+      "unit": "GWh",
+      "dataSourceKey": "battery_installation_monthly",
+      "impactDescription": "装机量反映电池实际需求强度",
+      "direction": "positive"
+    }
+  ],
+  "profitDistribution": [
+    { "segmentId": "lithium-mining", "segmentName": "锂矿开采", "tier": "upstream", "profitShare": 0.30, "grossMargin": 0.45, "trend": "compressing" },
+    { "segmentId": "cathode-material", "segmentName": "正极材料", "tier": "midstream", "profitShare": 0.10, "grossMargin": 0.12, "trend": "stable" },
+    { "segmentId": "cell-manufacturing", "segmentName": "电芯制造", "tier": "midstream", "profitShare": 0.35, "grossMargin": 0.22, "trend": "expanding" },
+    { "segmentId": "ev-application", "segmentName": "新能源汽车", "tier": "downstream", "profitShare": 0.18, "grossMargin": 0.15, "trend": "compressing" },
+    { "segmentId": "energy-storage", "segmentName": "储能系统", "tier": "downstream", "profitShare": 0.07, "grossMargin": 0.10, "trend": "expanding" }
+  ],
+  "metadata": {
+    "version": 1,
+    "source": "template",
+    "lastUpdated": "2026-05-16"
+  }
+}
