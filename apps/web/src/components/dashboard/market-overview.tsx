@@ -1,14 +1,20 @@
 "use client";
 
-import { marketIndices } from "@/data/mock";
+import { useMarketOverview } from "@/hooks/use-market-data";
+import { marketIndices as fallbackIndices } from "@/data/mock";
 import { MiniSparkline } from "@/components/shared/mini-sparkline";
 import { StockChange } from "@/components/shared/stock-change";
 import { ArrowUpRight } from "lucide-react";
 
 export function MarketOverview() {
+  const { data, loading } = useMarketOverview();
+
+  // Use API data if available, otherwise fall back to mock for initial render
+  const indices = data?.indices?.length ? data.indices : fallbackIndices;
+
   return (
     <div className="grid grid-cols-4 gap-3">
-      {marketIndices.map((index) => {
+      {indices.map((index) => {
         const isNorthbound = index.name === "北向资金";
         const isPositive = index.changePct > 0;
 
@@ -20,11 +26,15 @@ export function MarketOverview() {
             <span className="text-xs text-muted-foreground">{index.name}</span>
             <div className="flex items-end justify-between">
               <div className="flex flex-col">
-                <span className="text-lg font-semibold font-mono text-foreground">
-                  {isNorthbound
-                    ? `${index.value > 0 ? "+" : ""}${index.value}`
-                    : index.value.toLocaleString()}
-                </span>
+                {loading ? (
+                  <span className="h-6 w-20 bg-muted animate-pulse rounded" />
+                ) : (
+                  <span className="text-lg font-semibold font-mono text-foreground">
+                    {isNorthbound
+                      ? `${index.value > 0 ? "+" : ""}${index.value}`
+                      : index.value.toLocaleString()}
+                  </span>
+                )}
                 {isNorthbound ? (
                   <span className="text-xs text-muted-foreground flex items-center gap-0.5">
                     <ArrowUpRight className="h-3 w-3 text-[var(--up)]" />

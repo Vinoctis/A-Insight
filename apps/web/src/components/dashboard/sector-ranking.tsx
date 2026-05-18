@@ -1,9 +1,14 @@
 "use client";
 
-import { sectorRanking } from "@/data/mock";
+import { useSectorRanking } from "@/hooks/use-market-data";
+import { sectorRanking as fallbackData } from "@/data/mock";
 import { cn } from "@/lib/utils";
 
 export function SectorRanking() {
+  const { data, loading } = useSectorRanking();
+
+  // Use live data if available, fallback to mock for seamless first paint
+  const sectorRanking = data.length > 0 ? data : fallbackData;
   const maxPct = Math.max(...sectorRanking.map((s) => Math.abs(s.changePct)));
 
   return (

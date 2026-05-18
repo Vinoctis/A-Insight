@@ -1,9 +1,15 @@
 "use client";
 
-import { fundFlow } from "@/data/mock";
+import { useMarketOverview } from "@/hooks/use-market-data";
+import { fundFlow as fallbackData } from "@/data/mock";
 import { cn } from "@/lib/utils";
 
 export function FundFlow() {
+  const { data } = useMarketOverview();
+
+  // Use live fund flow data if available, fallback to mock
+  const fundFlow = data?.fundFlow?.length ? data.fundFlow : fallbackData;
+
   return (
     <section>
       <h2 className="text-xs font-semibold text-foreground mb-2">大盘资金</h2>

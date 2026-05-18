@@ -1,17 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { TopNav } from "@/components/layout/top-nav";
 import { StockChange } from "@/components/shared/stock-change";
 import { templateList, templates } from "@/data/templates";
-import { watchlistStocks } from "@/data/mock";
-import { Search, Clock } from "lucide-react";
+import { Search, Clock, Loader2 } from "lucide-react";
+import type { CompanySearchResult } from "@/lib/types";
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
+  const [liveResults, setLiveResults] = useState<CompanySearchResult[]>([]);
+  const [liveLoading, setLiveLoading] = useState(false);
 
-  // Filter results based on query
+  // Live search via BFF (debounced)
+  useEffect(() => {
+    if (!query || query.trim().length === 0) {
+      setLiveResults([]);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setLiveLoading(true);
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(query.trim())}`);
+        if (res.ok) {
+          const data = await res.json();
+          setLiveResults(data);
+        }
+      } catch {
+        // Keep current state
+      } finally {
+        setLiveLoading(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  // Local chain/template filtering (instant, no API needed)
   const matchingChains = query
     ? templateList.filter(
         (t) =>
@@ -20,13 +47,7 @@ export default function SearchPage() {
       )
     : [];
 
-  const matchingStocks = query
-    ? watchlistStocks.filter(
-        (s) => s.name.includes(query) || s.code.includes(query)
-      )
-    : [];
-
-  // Get companies from templates
+  // Get companies from templates for local matching
   const allCompanies = Object.values(templates).flatMap((chain) =>
     chain.segments.flatMap((seg) =>
       seg.companies.map((c) => ({ ...c, chainId: chain.id, chainName: chain.name }))
@@ -43,7 +64,7 @@ export default function SearchPage() {
 
   const hasResults =
     matchingChains.length > 0 ||
-    matchingStocks.length > 0 ||
+    liveResults.length > 0 ||
     matchingCompanies.length > 0;
 
   return (
@@ -61,6 +82,9 @@ export default function SearchPage() {
             className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground outline-none text-sm"
             autoFocus
           />
+          {liveLoading && (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          )}
         </div>
 
         {/* No query state */}
@@ -87,13 +111,13 @@ export default function SearchPage() {
         )}
 
         {/* Results */}
-        {query && !hasResults && (
+        {query && !hasResults && !liveLoading && (
           <div className="text-center py-12 text-muted-foreground text-sm">
             未找到 &ldquo;{query}&rdquo; 的相关结果
           </div>
         )}
 
-        {/* Chain Results */}
+        {/* Chain Results (local) */}
         {matchingChains.length > 0 && (
           <section className="mb-6">
             <h2 className="text-xs font-semibold text-muted-foreground mb-2">
@@ -123,11 +147,43 @@ export default function SearchPage() {
           </section>
         )}
 
-        {/* Company Results */}
+        {/* Live Stock Search Results (from BFF) */}
+        {liveResults.length > 0 && (
+          <section className="mb-6">
+            <h2 className="text-xs font-semibold text-muted-foreground mb-2">
+              A股搜索结果
+            </h2>
+            <div className="space-y-1">
+              {liveResults.slice(0, 15).map((stock) => (
+                <div
+                  key={stock.symbol}
+                  className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-foreground">
+                      {stock.name}
+                    </span>
+                    <span className="text-xs font-mono text-muted-foreground">
+                      {stock.symbol}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-mono text-foreground">
+                      {stock.price.toFixed(2)}
+                    </span>
+                    <StockChange value={stock.changePct} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Company Results (local template search) */}
         {matchingCompanies.length > 0 && (
           <section className="mb-6">
             <h2 className="text-xs font-semibold text-muted-foreground mb-2">
-              公司
+              产业链公司
             </h2>
             <div className="space-y-1">
               {matchingCompanies.slice(0, 10).map((company) => (
@@ -148,38 +204,6 @@ export default function SearchPage() {
                     {company.chainName}
                   </span>
                 </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Stock Results */}
-        {matchingStocks.length > 0 && (
-          <section className="mb-6">
-            <h2 className="text-xs font-semibold text-muted-foreground mb-2">
-              自选股
-            </h2>
-            <div className="space-y-1">
-              {matchingStocks.map((stock) => (
-                <div
-                  key={stock.code}
-                  className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-foreground">
-                      {stock.name}
-                    </span>
-                    <span className="text-xs font-mono text-muted-foreground">
-                      {stock.code}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-mono text-foreground">
-                      {stock.price.toFixed(2)}
-                    </span>
-                    <StockChange value={stock.changePct} />
-                  </div>
-                </div>
               ))}
             </div>
           </section>

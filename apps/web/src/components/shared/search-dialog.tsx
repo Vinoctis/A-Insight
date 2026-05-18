@@ -10,13 +10,15 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Search } from "lucide-react";
+import { Search, Loader2 } from "lucide-react";
 import { templateList } from "@/data/templates";
-import { watchlistStocks } from "@/data/mock";
+import { useSearch } from "@/hooks/use-search";
+import { StockChange } from "@/components/shared/stock-change";
 
 export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const { results, loading, search, clear } = useSearch();
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -32,9 +34,17 @@ export function SearchDialog() {
   const handleSelect = useCallback(
     (value: string) => {
       setOpen(false);
+      clear();
       router.push(value);
     },
-    [router]
+    [router, clear]
+  );
+
+  const handleValueChange = useCallback(
+    (value: string) => {
+      search(value);
+    },
+    [search]
   );
 
   return (
@@ -50,9 +60,49 @@ export function SearchDialog() {
         </kbd>
       </button>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="搜索公司、产业链、板块..." />
+        <CommandInput
+          placeholder="搜索公司、产业链、板块..."
+          onValueChange={handleValueChange}
+        />
         <CommandList>
-          <CommandEmpty>未找到相关结果</CommandEmpty>
+          <CommandEmpty>
+            {loading ? (
+              <div className="flex items-center justify-center gap-2 py-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>搜索中...</span>
+              </div>
+            ) : (
+              "未找到相关结果"
+            )}
+          </CommandEmpty>
+          {/* Live search results from BFF */}
+          {results.length > 0 && (
+            <CommandGroup heading="搜索结果">
+              {results.map((stock) => (
+                <CommandItem
+                  key={stock.symbol}
+                  value={`${stock.name} ${stock.symbol}`}
+                  onSelect={() => handleSelect(`/search?q=${stock.symbol}`)}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{stock.name}</span>
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {stock.symbol}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs">
+                        {stock.price.toFixed(2)}
+                      </span>
+                      <StockChange value={stock.changePct} className="text-xs" />
+                    </div>
+                  </div>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
+          {/* Static industry chains */}
           <CommandGroup heading="产业链">
             {templateList.map((t) => (
               <CommandItem
@@ -63,20 +113,6 @@ export function SearchDialog() {
                 <span className="font-medium">{t.name}</span>
                 <span className="ml-2 text-muted-foreground text-xs">
                   {t.segmentCount}个环节
-                </span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandGroup heading="自选股">
-            {watchlistStocks.slice(0, 5).map((s) => (
-              <CommandItem
-                key={s.code}
-                value={`${s.name} ${s.code}`}
-                onSelect={() => handleSelect(`/search?q=${s.code}`)}
-              >
-                <span className="font-medium">{s.name}</span>
-                <span className="ml-2 font-mono text-xs text-muted-foreground">
-                  {s.code}
                 </span>
               </CommandItem>
             ))}

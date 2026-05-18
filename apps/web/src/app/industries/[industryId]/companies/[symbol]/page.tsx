@@ -5,7 +5,8 @@ import Link from "next/link";
 import { TopNav } from "@/components/layout/top-nav";
 import { StockChange } from "@/components/shared/stock-change";
 import { getTemplate } from "@/data/templates";
-import { ChevronRight } from "lucide-react";
+import { useStockMetrics } from "@/hooks/use-stock-metrics";
+import { ChevronRight, Loader2 } from "lucide-react";
 
 export default function CompanyDetailPage() {
   const params = useParams();
@@ -13,6 +14,7 @@ export default function CompanyDetailPage() {
   const symbol = params.symbol as string;
 
   const chain = getTemplate(industryId);
+  const { metrics, loading } = useStockMetrics(symbol);
 
   // Find company across all segments
   const companyInfo = chain?.segments
@@ -29,6 +31,37 @@ export default function CompanyDetailPage() {
       </div>
     );
   }
+
+  const keyMetrics = [
+    {
+      label: "当前价格",
+      value: metrics ? metrics.price.toFixed(2) : "-",
+      unit: "",
+      change: metrics?.changePct,
+    },
+    {
+      label: "市值",
+      value: metrics ? metrics.marketCap.toFixed(1) : "-",
+      unit: "亿",
+    },
+    {
+      label: "市盈率(TTM)",
+      value: metrics ? metrics.peRatioTTM.toFixed(1) : "-",
+      unit: "",
+    },
+    {
+      label: "市净率",
+      value: metrics ? metrics.pbRatio.toFixed(2) : "-",
+      unit: "",
+    },
+    {
+      label: "市场份额",
+      value: companyInfo.marketShare
+        ? `${(companyInfo.marketShare * 100).toFixed(1)}`
+        : "-",
+      unit: "%",
+    },
+  ];
 
   return (
     <div className="flex flex-col h-screen">
@@ -65,7 +98,10 @@ export default function CompanyDetailPage() {
                 <span>{companyInfo.role}</span>
               </div>
             </div>
-            <div className="text-right">
+            <div className="flex items-center gap-3">
+              {metrics && (
+                <StockChange value={metrics.changePct} className="text-sm" />
+              )}
               {companyInfo.listed ? (
                 <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-400 border border-emerald-500/20">
                   已上市
@@ -79,21 +115,9 @@ export default function CompanyDetailPage() {
           </div>
         </div>
 
-        {/* Key Metrics (mock data since BFF not ready) */}
+        {/* Key Metrics - live from BFF */}
         <div className="grid grid-cols-5 gap-3 mb-4">
-          {[
-            { label: "当前价格", value: "-", unit: "" },
-            { label: "市值", value: "-", unit: "亿" },
-            { label: "市盈率(TTM)", value: "-", unit: "" },
-            { label: "市净率", value: "-", unit: "" },
-            {
-              label: "市场份额",
-              value: companyInfo.marketShare
-                ? `${(companyInfo.marketShare * 100).toFixed(1)}`
-                : "-",
-              unit: "%",
-            },
-          ].map((metric) => (
+          {keyMetrics.map((metric) => (
             <div
               key={metric.label}
               className="rounded-lg border border-border bg-card p-3"
@@ -101,12 +125,18 @@ export default function CompanyDetailPage() {
               <span className="text-[10px] text-muted-foreground block mb-1">
                 {metric.label}
               </span>
-              <span className="text-lg font-mono font-semibold text-foreground">
-                {metric.value}
-                <span className="text-xs text-muted-foreground ml-0.5">
-                  {metric.unit}
+              {loading ? (
+                <div className="flex items-center gap-1">
+                  <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                </div>
+              ) : (
+                <span className="text-lg font-mono font-semibold text-foreground">
+                  {metric.value}
+                  <span className="text-xs text-muted-foreground ml-0.5">
+                    {metric.unit}
+                  </span>
                 </span>
-              </span>
+              )}
             </div>
           ))}
         </div>
@@ -150,12 +180,40 @@ export default function CompanyDetailPage() {
           </div>
         </div>
 
-        {/* Note about missing real data */}
-        <div className="mt-4 rounded-lg border border-dashed border-border bg-secondary/30 p-4 text-center">
-          <p className="text-xs text-muted-foreground">
-            实时行情数据将在数据服务就绪后自动加载
-          </p>
-        </div>
+        {/* Additional metrics from BFF when available */}
+        {metrics && (
+          <div className="mt-4 rounded-lg border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold text-foreground mb-3">
+              交易数据
+            </h2>
+            <div className="grid grid-cols-4 gap-4 text-sm">
+              <div>
+                <span className="text-xs text-muted-foreground">成交量</span>
+                <p className="text-foreground mt-0.5 font-mono">
+                  {(metrics.volume / 10000).toFixed(0)}万手
+                </p>
+              </div>
+              <div>
+                <span className="text-xs text-muted-foreground">换手率</span>
+                <p className="text-foreground mt-0.5 font-mono">
+                  {metrics.turnoverRate.toFixed(2)}%
+                </p>
+              </div>
+              <div>
+                <span className="text-xs text-muted-foreground">52周最高</span>
+                <p className="text-foreground mt-0.5 font-mono">
+                  {metrics.high52w?.toFixed(2) ?? "-"}
+                </p>
+              </div>
+              <div>
+                <span className="text-xs text-muted-foreground">52周最低</span>
+                <p className="text-foreground mt-0.5 font-mono">
+                  {metrics.low52w?.toFixed(2) ?? "-"}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

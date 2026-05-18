@@ -43,3 +43,9 @@ export const keyVariables = sqliteTable("key_variables", {
   trend: text("trend"),
   lastUpdated: integer("last_updated", { mode: "timestamp" }),
 });
+
+export const watchlist = sqliteTable("watchlist", {
+  symbol: text("symbol").primaryKey(),
+  name: text("name").notNull(),
+  addedAt: integer("added_at", { mode: "timestamp" }).notNull(),
+});

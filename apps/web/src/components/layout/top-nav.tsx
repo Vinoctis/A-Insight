@@ -21,7 +21,7 @@ export function TopNav() {
       <Link href="/" className="flex items-center gap-2 shrink-0">
         <TrendingUp className="h-5 w-5 text-primary" />
         <span className="text-sm font-semibold text-foreground">
-          InvestAdvisor
+          A-InSight
         </span>
       </Link>
 
