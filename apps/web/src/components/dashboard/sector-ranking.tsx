@@ -1,28 +1,30 @@
 "use client";
 
 import { useSectorRanking } from "@/hooks/use-market-data";
-import { sectorRanking as fallbackData } from "@/data/mock";
 import { cn } from "@/lib/utils";
 
 export function SectorRanking() {
   const { data, loading } = useSectorRanking();
 
-  // Use live data if available, fallback to mock for seamless first paint
-  const sectorRanking = data.length > 0 ? data : fallbackData;
-  const maxPct = Math.max(...sectorRanking.map((s) => Math.abs(s.changePct)));
+  const sectorRanking = data;
+  const maxPct = sectorRanking.length > 0 ? Math.max(...sectorRanking.map((s) => Math.abs(s.changePct))) : 1;
 
   return (
     <section>
       <h2 className="text-xs font-semibold text-foreground mb-2">
         热门板块涨幅
       </h2>
+      {sectorRanking.length === 0 && !loading && (
+        <p className="text-[11px] text-muted-foreground py-3">暂无数据</p>
+      )}
       <div className="space-y-2">
-        {sectorRanking.map((sector) => {
-          const isPositive = sector.changePct > 0;
-          const barWidth = (Math.abs(sector.changePct) / maxPct) * 100;
+        {sectorRanking.map((sector, i) => {
+          const pct = sector.changePct ?? 0;
+          const isPositive = pct > 0;
+          const barWidth = maxPct > 0 ? (Math.abs(pct) / maxPct) * 100 : 0;
 
           return (
-            <div key={sector.rank} className="flex items-center gap-2">
+            <div key={`${sector.name}-${i}`} className="flex items-center gap-2">
               <span
                 className={cn(
                   "w-4 text-[10px] font-mono font-bold",
@@ -50,7 +52,7 @@ export function SectorRanking() {
                 )}
               >
                 {isPositive ? "+" : ""}
-                {sector.changePct.toFixed(2)}%
+                {(sector.changePct ?? 0).toFixed(2)}%
               </span>
             </div>
           );

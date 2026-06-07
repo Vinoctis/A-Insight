@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
-
-const DATA_SERVICE_URL = process.env.DATA_SERVICE_URL || "http://localhost:8100";
+import { db } from "@/lib/db";
+import { stocks } from "@/lib/db/schema";
+import { like, or } from "drizzle-orm";
 
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get("q");
@@ -9,18 +10,30 @@ export async function GET(request: NextRequest) {
     return NextResponse.json([]);
   }
 
+  const query = q.trim();
+  const pattern = `%${query}%`;
+
   try {
-    const res = await fetch(
-      `${DATA_SERVICE_URL}/stock/search?q=${encodeURIComponent(q.trim())}`,
-    );
+    const results = db
+      .select({
+        symbol: stocks.symbol,
+        name: stocks.name,
+      })
+      .from(stocks)
+      .where(or(like(stocks.symbol, pattern), like(stocks.name, pattern)))
+      .limit(20)
+      .all();
 
-    if (!res.ok) {
-      return NextResponse.json([], { status: res.status });
-    }
+    const data = results.map((r) => ({
+      symbol: r.symbol,
+      name: r.name,
+      price: 0,
+      changePct: 0,
+    }));
 
-    const data = await res.json();
     return NextResponse.json(data);
-  } catch {
-    return NextResponse.json([], { status: 502 });
+  } catch (e) {
+    console.error("[search]", e);
+    return NextResponse.json([], { status: 500 });
   }
 }

@@ -1,5 +1,23 @@
 import { useState, useEffect } from "react";
-import type { MarketIndex, SectorRank, FundFlowItem } from "@/data/mock";
+
+interface MarketIndex {
+  name: string;
+  value: number;
+  changePct: number;
+  sparkline: number[];
+}
+
+interface SectorRank {
+  rank: number;
+  name: string;
+  changePct: number;
+}
+
+interface FundFlowItem {
+  label: string;
+  value: number;
+  unit: string;
+}
 
 interface MarketOverviewData {
   indices: MarketIndex[];

@@ -49,3 +49,11 @@ export const watchlist = sqliteTable("watchlist", {
   name: text("name").notNull(),
   addedAt: integer("added_at", { mode: "timestamp" }).notNull(),
 });
+
+export const stocks = sqliteTable("stocks", {
+  symbol: text("symbol").primaryKey(),
+  name: text("name").notNull(),
+  exchange: text("exchange").notNull(),
+  industry: text("industry"),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});

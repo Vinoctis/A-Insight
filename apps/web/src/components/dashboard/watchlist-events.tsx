@@ -1,7 +1,6 @@
 "use client";
 
-import { watchlistEvents } from "@/data/mock";
-import { ImpactBadge } from "@/components/shared/impact-badge";
+import { Bell } from "lucide-react";
 
 export function WatchlistEvents() {
   return (
@@ -9,29 +8,10 @@ export function WatchlistEvents() {
       <h2 className="text-sm font-semibold text-foreground mb-3">
         自选动态与事件提醒
       </h2>
-      <div className="space-y-3">
-        {watchlistEvents.map((event) => (
-          <div
-            key={event.id}
-            className="rounded-lg border border-border bg-card p-3"
-          >
-            <div className="flex items-center gap-2 mb-1.5">
-              <ImpactBadge level={event.impact} />
-              <span className="text-sm font-medium text-foreground flex-1 truncate">
-                {event.title}
-              </span>
-              <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground shrink-0">
-                {event.sector}
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground line-clamp-2 mb-1.5">
-              {event.description}
-            </p>
-            <span className="text-[10px] text-muted-foreground">
-              {event.time}
-            </span>
-          </div>
-        ))}
+      <div className="rounded-lg border border-border bg-card p-6 flex flex-col items-center justify-center text-muted-foreground">
+        <Bell className="h-5 w-5 mb-2 opacity-40" />
+        <p className="text-xs">暂无事件提醒</p>
+        <p className="text-[10px] mt-1 opacity-60">添加自选后将显示相关动态</p>
       </div>
     </section>
   );

@@ -1,5 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
-import type { WatchlistStock } from "@/data/mock";
+
+interface WatchlistStock {
+  name: string;
+  code: string;
+  price: number;
+  changePct: number;
+}
 
 /**
  * Manages watchlist state with BFF persistence.

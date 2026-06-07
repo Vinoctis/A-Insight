@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { TopNav } from "@/components/layout/top-nav";
 import { StockChange } from "@/components/shared/stock-change";
-import { getTemplate } from "@/data/templates";
+import { useIndustryDetail } from "@/lib/hooks/use-industries";
 import { useStockMetrics } from "@/hooks/use-stock-metrics";
 import { ChevronRight, Loader2 } from "lucide-react";
 
@@ -13,7 +13,8 @@ export default function CompanyDetailPage() {
   const industryId = params.industryId as string;
   const symbol = params.symbol as string;
 
-  const chain = getTemplate(industryId);
+  const { data } = useIndustryDetail(industryId);
+  const chain = data?.chain ?? null;
   const { metrics, loading } = useStockMetrics(symbol);
 
   // Find company across all segments
@@ -35,23 +36,23 @@ export default function CompanyDetailPage() {
   const keyMetrics = [
     {
       label: "当前价格",
-      value: metrics ? metrics.price.toFixed(2) : "-",
+      value: metrics ? (metrics.price ?? 0).toFixed(2) : "-",
       unit: "",
       change: metrics?.changePct,
     },
     {
       label: "市值",
-      value: metrics ? metrics.marketCap.toFixed(1) : "-",
+      value: metrics ? (metrics.marketCap ?? 0).toFixed(1) : "-",
       unit: "亿",
     },
     {
       label: "市盈率(TTM)",
-      value: metrics ? metrics.peRatioTTM.toFixed(1) : "-",
+      value: metrics ? (metrics.peRatioTTM ?? 0).toFixed(1) : "-",
       unit: "",
     },
     {
       label: "市净率",
-      value: metrics ? metrics.pbRatio.toFixed(2) : "-",
+      value: metrics ? (metrics.pbRatio ?? 0).toFixed(2) : "-",
       unit: "",
     },
     {
@@ -190,13 +191,13 @@ export default function CompanyDetailPage() {
               <div>
                 <span className="text-xs text-muted-foreground">成交量</span>
                 <p className="text-foreground mt-0.5 font-mono">
-                  {(metrics.volume / 10000).toFixed(0)}万手
+                  {((metrics.volume ?? 0) / 10000).toFixed(0)}万手
                 </p>
               </div>
               <div>
                 <span className="text-xs text-muted-foreground">换手率</span>
                 <p className="text-foreground mt-0.5 font-mono">
-                  {metrics.turnoverRate.toFixed(2)}%
+                  {(metrics.turnoverRate ?? 0).toFixed(2)}%
                 </p>
               </div>
               <div>

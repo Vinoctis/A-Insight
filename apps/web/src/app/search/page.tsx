@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { TopNav } from "@/components/layout/top-nav";
 import { StockChange } from "@/components/shared/stock-change";
-import { templateList, templates } from "@/data/templates";
+import { useIndustryList } from "@/lib/hooks/use-industries";
 import { Search, Clock, Loader2 } from "lucide-react";
 import type { CompanySearchResult } from "@/lib/types";
 
@@ -12,6 +12,7 @@ export default function SearchPage() {
   const [query, setQuery] = useState("");
   const [liveResults, setLiveResults] = useState<CompanySearchResult[]>([]);
   const [liveLoading, setLiveLoading] = useState(false);
+  const { data: industries } = useIndustryList();
 
   // Live search via BFF (debounced)
   useEffect(() => {
@@ -38,20 +39,20 @@ export default function SearchPage() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  // Local chain/template filtering (instant, no API needed)
+  // Local chain filtering (instant, no API needed)
   const matchingChains = query
-    ? templateList.filter(
+    ? (industries || []).filter(
         (t) =>
           t.name.includes(query) ||
-          t.nameEn.toLowerCase().includes(query.toLowerCase())
+          (t.nameEn || "").toLowerCase().includes(query.toLowerCase()),
       )
     : [];
 
-  // Get companies from templates for local matching
-  const allCompanies = Object.values(templates).flatMap((chain) =>
-    chain.segments.flatMap((seg) =>
-      seg.companies.map((c) => ({ ...c, chainId: chain.id, chainName: chain.name }))
-    )
+  // Get companies from API data for local matching
+  const allCompanies = (industries || []).flatMap((item) =>
+    item.chain.segments.flatMap((seg) =>
+      seg.companies.map((c) => ({ ...c, chainId: item.id, chainName: item.name })),
+    ),
   );
 
   const matchingCompanies = query
@@ -124,22 +125,22 @@ export default function SearchPage() {
               产业链
             </h2>
             <div className="space-y-1">
-              {matchingChains.map((chain) => (
+              {matchingChains.map((item) => (
                 <Link
-                  key={chain.id}
-                  href={`/industries/${chain.id}`}
+                  key={item.id}
+                  href={`/industries/${item.id}`}
                   className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 hover:border-primary/30 transition-colors"
                 >
                   <div>
                     <span className="text-sm font-medium text-foreground">
-                      {chain.name}
+                      {item.name}
                     </span>
                     <span className="ml-2 text-xs text-muted-foreground">
-                      {chain.nameEn}
+                      {item.nameEn}
                     </span>
                   </div>
                   <span className="text-[10px] text-muted-foreground">
-                    {chain.segmentCount}个环节
+                    {item.chain.segments.length}个环节
                   </span>
                 </Link>
               ))}
@@ -169,7 +170,7 @@ export default function SearchPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-mono text-foreground">
-                      {stock.price.toFixed(2)}
+                      {(stock.price ?? 0).toFixed(2)}
                     </span>
                     <StockChange value={stock.changePct} />
                   </div>

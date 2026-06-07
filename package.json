@@ -10,7 +10,9 @@
     "typecheck": "turbo run typecheck",
     "db:generate": "cd apps/web && npx drizzle-kit generate",
     "db:migrate": "cd apps/web && npx drizzle-kit migrate",
-    "db:studio": "cd apps/web && npx drizzle-kit studio"
+    "db:studio": "cd apps/web && npx drizzle-kit studio",
+    "db:seed": "cd apps/web && node scripts/seed.mjs",
+    "sync-stocks": "cd apps/data-service && uv run python scripts/sync_stocks.py"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",

@@ -11,7 +11,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Search, Loader2 } from "lucide-react";
-import { templateList } from "@/data/templates";
+import { useIndustryList } from "@/lib/hooks/use-industries";
 import { useSearch } from "@/hooks/use-search";
 import { StockChange } from "@/components/shared/stock-change";
 
@@ -19,6 +19,7 @@ export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { results, loading, search, clear } = useSearch();
+  const { data: industries } = useIndustryList();
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -93,7 +94,7 @@ export function SearchDialog() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs">
-                        {stock.price.toFixed(2)}
+                        {(stock.price ?? 0).toFixed(2)}
                       </span>
                       <StockChange value={stock.changePct} className="text-xs" />
                     </div>
@@ -102,9 +103,9 @@ export function SearchDialog() {
               ))}
             </CommandGroup>
           )}
-          {/* Static industry chains */}
+          {/* Industry chains from API */}
           <CommandGroup heading="产业链">
-            {templateList.map((t) => (
+            {(industries || []).map((t) => (
               <CommandItem
                 key={t.id}
                 value={t.name}
@@ -112,7 +113,7 @@ export function SearchDialog() {
               >
                 <span className="font-medium">{t.name}</span>
                 <span className="ml-2 text-muted-foreground text-xs">
-                  {t.segmentCount}个环节
+                  {t.chain.segments.length}个环节
                 </span>
               </CommandItem>
             ))}

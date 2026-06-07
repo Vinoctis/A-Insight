@@ -2,18 +2,19 @@
 
 import { TopNav } from "@/components/layout/top-nav";
 import { ChainCard } from "@/components/dashboard/chain-card";
-import { templates } from "@/data/templates";
-import { Plus, Search } from "lucide-react";
+import { useIndustryList } from "@/lib/hooks/use-industries";
+import { AddIndustryDialog } from "@/components/industry/add-industry-dialog";
+import { Search, Loader2 } from "lucide-react";
 import { useState } from "react";
 
 export default function IndustriesPage() {
   const [search, setSearch] = useState("");
-  const chains = Object.values(templates);
+  const { data: industries, isLoading, error } = useIndustryList();
 
-  const filtered = chains.filter(
+  const filtered = (industries || []).filter(
     (c) =>
       c.name.includes(search) ||
-      c.nameEn.toLowerCase().includes(search.toLowerCase())
+      (c.nameEn || "").toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -27,7 +28,7 @@ export default function IndustriesPage() {
               产业链分析
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
-              追踪 {chains.length} 条产业链的景气度变化
+              追踪 {industries?.length ?? 0} 条产业链的景气度变化
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -42,21 +43,34 @@ export default function IndustriesPage() {
                 className="bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none w-40"
               />
             </div>
-            <button className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
-              <Plus className="h-3.5 w-3.5" />
-              添加产业
-            </button>
+            <AddIndustryDialog />
           </div>
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-3 gap-4">
-          {filtered.map((chain) => (
-            <ChainCard key={chain.id} chain={chain} />
-          ))}
-        </div>
+        {/* Loading */}
+        {isLoading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          </div>
+        )}
 
-        {filtered.length === 0 && (
+        {/* Error */}
+        {error && (
+          <div className="text-center py-12 text-red-400 text-sm">
+            加载失败，请稍后重试
+          </div>
+        )}
+
+        {/* Grid */}
+        {!isLoading && !error && (
+          <div className="grid grid-cols-3 gap-4">
+            {filtered.map((item) => (
+              <ChainCard key={item.id} chain={item.chain} />
+            ))}
+          </div>
+        )}
+
+        {!isLoading && !error && filtered.length === 0 && (
           <div className="text-center py-12 text-muted-foreground text-sm">
             未找到匹配的产业链
           </div>

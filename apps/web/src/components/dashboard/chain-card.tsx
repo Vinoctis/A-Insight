@@ -107,9 +107,9 @@ export function ChainCard({ chain }: ChainCardProps) {
 
       {/* Top Companies */}
       <div className="flex flex-wrap gap-1 mb-3">
-        {topCompanies.map((c) => (
+        {topCompanies.map((c, i) => (
           <span
-            key={c.symbol}
+            key={`${c.symbol}-${i}`}
             className="rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground"
           >
             {c.name}

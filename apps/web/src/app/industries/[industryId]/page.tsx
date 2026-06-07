@@ -9,17 +9,18 @@ import { ChainGraph } from "@/components/industry/chain-graph";
 import { ProfitBar } from "@/components/industry/profit-bar";
 import { SegmentDetail } from "@/components/industry/segment-detail";
 import { SegmentHealth } from "@/components/industry/segment-health";
-import { getTemplate } from "@/data/templates";
+import { useIndustryDetail } from "@/lib/hooks/use-industries";
 import type { ChainSegment } from "@/lib/types";
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, Search, Loader2 } from "lucide-react";
 
 export default function IndustryDetailPage() {
   const params = useParams();
   const industryId = params.industryId as string;
-  const chain = getTemplate(industryId);
+  const { data, isLoading, error } = useIndustryDetail(industryId);
+  const chain = data?.chain ?? null;
 
   const [selectedSegment, setSelectedSegment] = useState<ChainSegment | null>(
-    null
+    null,
   );
 
   const handleNodeClick = useCallback((segment: ChainSegment) => {
@@ -32,10 +33,21 @@ export default function IndustryDetailPage() {
       const seg = chain.segments.find((s) => s.id === segmentId);
       if (seg) setSelectedSegment(seg);
     },
-    [chain]
+    [chain],
   );
 
-  if (!chain) {
+  if (isLoading) {
+    return (
+      <div className="flex flex-col h-screen">
+        <TopNav />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !chain) {
     return (
       <div className="flex flex-col h-screen">
         <TopNav />
@@ -54,10 +66,9 @@ export default function IndustryDetailPage() {
     );
   }
 
-  // Default to first segment if none selected
   const activeSegment = selectedSegment || chain.segments[0];
   const profitData = chain.profitDistribution.find(
-    (p) => p.segmentId === activeSegment.id
+    (p) => p.segmentId === activeSegment.id,
   );
 
   return (

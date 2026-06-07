@@ -19,8 +19,9 @@ export function StockChange({
   showSign = true,
   suffix = "%",
 }: StockChangeProps) {
-  const isPositive = value > 0;
-  const isNegative = value < 0;
+  const v = value ?? 0;
+  const isPositive = v > 0;
+  const isNegative = v < 0;
 
   return (
     <span
@@ -29,11 +30,11 @@ export function StockChange({
         isPositive && "text-[var(--up)]",
         isNegative && "text-[var(--down)]",
         !isPositive && !isNegative && "text-muted-foreground",
-        className
+        className,
       )}
     >
       {showSign && isPositive && "+"}
-      {value.toFixed(2)}
+      {v.toFixed(2)}
       {suffix}
     </span>
   );

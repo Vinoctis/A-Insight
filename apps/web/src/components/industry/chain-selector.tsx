@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { templateList } from "@/data/templates";
+import { useIndustryList } from "@/lib/hooks/use-industries";
+import { AddIndustryDialog } from "@/components/industry/add-industry-dialog";
 import { Plus } from "lucide-react";
 
 interface ChainSelectorProps {
@@ -10,9 +11,11 @@ interface ChainSelectorProps {
 }
 
 export function ChainSelector({ activeId }: ChainSelectorProps) {
+  const { data: industries } = useIndustryList();
+
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      {templateList.map((t) => {
+      {(industries || []).map((t) => {
         const isActive = t.id === activeId;
         return (
           <Link
@@ -22,7 +25,7 @@ export function ChainSelector({ activeId }: ChainSelectorProps) {
               "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors border",
               isActive
                 ? "border-primary bg-primary/10 text-primary"
-                : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground hover:border-border"
+                : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground hover:border-border",
             )}
           >
             {isActive && (
@@ -32,10 +35,14 @@ export function ChainSelector({ activeId }: ChainSelectorProps) {
           </Link>
         );
       })}
-      <button className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-muted-foreground border border-dashed border-border hover:border-primary/50 hover:text-foreground transition-colors">
-        <Plus className="h-3 w-3" />
-        添加
-      </button>
+      <AddIndustryDialog
+        trigger={
+          <span className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-muted-foreground border border-dashed border-border hover:border-primary/50 hover:text-foreground transition-colors cursor-pointer">
+            <Plus className="h-3 w-3" />
+            添加
+          </span>
+        }
+      />
     </div>
   );
 }

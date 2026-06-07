@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { ChainCard } from "./chain-card";
-import { templates } from "@/data/templates";
-import { ChevronRight } from "lucide-react";
+import { useIndustryList } from "@/lib/hooks/use-industries";
+import { ChevronRight, Loader2 } from "lucide-react";
 
 export function HotChains() {
-  const chains = Object.values(templates);
+  const { data: industries, isLoading } = useIndustryList();
 
   return (
     <section>
@@ -22,11 +22,17 @@ export function HotChains() {
           <ChevronRight className="h-3 w-3" />
         </Link>
       </div>
-      <div className="grid grid-cols-3 gap-3">
-        {chains.map((chain) => (
-          <ChainCard key={chain.id} chain={chain} />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="flex items-center justify-center py-8">
+          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-3">
+          {(industries || []).map((item) => (
+            <ChainCard key={item.id} chain={item.chain} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

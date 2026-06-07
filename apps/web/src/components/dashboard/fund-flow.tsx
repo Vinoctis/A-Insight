@@ -1,24 +1,25 @@
 "use client";
 
 import { useMarketOverview } from "@/hooks/use-market-data";
-import { fundFlow as fallbackData } from "@/data/mock";
 import { cn } from "@/lib/utils";
 
 export function FundFlow() {
   const { data } = useMarketOverview();
 
-  // Use live fund flow data if available, fallback to mock
-  const fundFlow = data?.fundFlow?.length ? data.fundFlow : fallbackData;
+  const fundFlow = data?.fundFlow ?? [];
 
   return (
     <section>
       <h2 className="text-xs font-semibold text-foreground mb-2">大盘资金</h2>
+      {fundFlow.length === 0 && (
+        <p className="text-[11px] text-muted-foreground py-3">暂无数据</p>
+      )}
       <div className="space-y-2">
-        {fundFlow.map((item) => {
-          const isPositive = item.value > 0;
+        {fundFlow.map((item, i) => {
+          const isPositive = (item.value ?? 0) > 0;
           return (
             <div
-              key={item.label}
+              key={`${item.label}-${i}`}
               className="flex items-center justify-between py-1.5"
             >
               <span className="text-xs text-muted-foreground">
