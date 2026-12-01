@@ -66,7 +66,7 @@ export function AddIndustryDialog({ trigger }: AddIndustryDialogProps) {
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="fixed inset-0 bg-black/60" onClick={() => setOpen(false)} />
-          <div className="relative z-50 w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-xl">
+          <div className="relative z-50 w-full max-w-md rounded-lg border border-border bg-card p-6">
             <h2 className="text-sm font-semibold text-foreground mb-4">添加新产业链</h2>
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>

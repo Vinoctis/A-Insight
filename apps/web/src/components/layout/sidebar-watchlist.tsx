@@ -45,7 +45,7 @@ export function SidebarWatchlist() {
   const displayStocks = stocks;
 
   return (
-    <aside className="w-[240px] shrink-0 border-r border-border bg-[#0c0e12] overflow-y-auto h-[calc(100vh-56px)]">
+    <aside className="w-[240px] shrink-0 border-r border-border bg-sidebar overflow-y-auto h-[calc(100vh-56px)]">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <h2 className="text-sm font-semibold text-foreground">自选列表</h2>

@@ -1,9 +1,9 @@
 ---
 name: theme-trae
-description: Apply the Analyzed Theme UI theme and design system to generated interfaces.
+description: Apply the Trae UI theme and design system to generated interfaces.
 ---
 
-# Analyzed Theme Design System
+# Trae Theme Design System
 
 ## Style Direction
 - Mood: techy

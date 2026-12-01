@@ -16,7 +16,7 @@ export function TopNav() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 h-14 border-b border-border bg-[#0c0e12] flex items-center px-4 gap-4">
+    <header className="sticky top-0 z-50 h-14 border-b border-border bg-sidebar flex items-center px-4 gap-4">
       {/* Logo */}
       <Link href="/" className="flex items-center gap-2 shrink-0">
         <TrendingUp className="h-5 w-5 text-primary" />

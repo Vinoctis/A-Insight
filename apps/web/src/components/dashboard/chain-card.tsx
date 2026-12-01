@@ -49,7 +49,7 @@ export function ChainCard({ chain }: ChainCardProps) {
   return (
     <Link
       href={`/industries/${chain.id}`}
-      className="block rounded-lg border border-border bg-card p-4 hover:border-primary/30 transition-colors group"
+      className="block rounded-lg border border-border bg-card p-4 hover:border-primary/40 transition-colors group"
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-3">

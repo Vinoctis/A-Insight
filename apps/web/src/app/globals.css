@@ -39,8 +39,9 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Georgia", "Tiempos Headline", serif;
+  --font-mono: "Fira Code", "SF Mono", ui-monospace, monospace;
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -48,41 +49,41 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: #0f1115;
-  --foreground: #f8fafc;
-  --card: #1a1e23;
-  --card-foreground: #f8fafc;
-  --popover: #1a1e23;
-  --popover-foreground: #f8fafc;
-  --primary: #2962ff;
-  --primary-foreground: #ffffff;
-  --secondary: #1e2330;
-  --secondary-foreground: #e2e8f0;
-  --muted: #1e2330;
-  --muted-foreground: #94a3b8;
-  --accent: #1e2330;
-  --accent-foreground: #e2e8f0;
-  --destructive: #ef5350;
-  --destructive-foreground: #ffffff;
-  --border: #2d3348;
-  --input: #2d3348;
-  --ring: #2962ff;
+  --radius: 12px;
+  --background: #191714;
+  --foreground: #FFFFFF;
+  --card: #262220;
+  --card-foreground: #FFFFFF;
+  --popover: #262220;
+  --popover-foreground: #FFFFFF;
+  --primary: #D4A574;
+  --primary-foreground: #191714;
+  --secondary: #3D3529;
+  --secondary-foreground: #BFB5A3;
+  --muted: #3D3529;
+  --muted-foreground: #7A7265;
+  --accent: #E8845C;
+  --accent-foreground: #FFFFFF;
+  --destructive: #E85C5C;
+  --destructive-foreground: #FFFFFF;
+  --border: #3D3529;
+  --input: #3D3529;
+  --ring: #D4A574;
 
-  --chart-1: #2962ff;
-  --chart-2: #ef5350;
-  --chart-3: #26a69a;
-  --chart-4: #ffb74d;
-  --chart-5: #ab47bc;
+  --chart-1: #D4A574;
+  --chart-2: #E8845C;
+  --chart-3: #4CAF50;
+  --chart-4: #5C9EE8;
+  --chart-5: #E8A838;
 
-  --sidebar: #0c0e12;
-  --sidebar-foreground: #cbd5e1;
-  --sidebar-primary: #2962ff;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1a1e23;
-  --sidebar-accent-foreground: #e2e8f0;
-  --sidebar-border: #1e2330;
-  --sidebar-ring: #2962ff;
+  --sidebar: #191714;
+  --sidebar-foreground: #BFB5A3;
+  --sidebar-primary: #D4A574;
+  --sidebar-primary-foreground: #191714;
+  --sidebar-accent: #262220;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #3D3529;
+  --sidebar-ring: #D4A574;
 
   --up: #ef5350;
   --down: #26a69a;
@@ -97,7 +98,8 @@ body {
 
 /* ──── Typography ──── */
 h1, h2, h3 {
-  letter-spacing: -0.02em;
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
   font-weight: 700;
 }
 
@@ -124,6 +126,11 @@ h1, h2, h3 {
 .stagger-5 { animation-delay: 320ms; }
 .stagger-6 { animation-delay: 400ms; }
 
+/* ──── Flat: no decorative shadows ──── */
+.shadow-xs, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+  box-shadow: none !important;
+}
+
 /* ──── Scrollbar ──── */
 ::-webkit-scrollbar {
   width: 5px;
@@ -133,15 +140,15 @@ h1, h2, h3 {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(45, 51, 72, 0.8);
-  border-radius: 4px;
+  background: rgba(212, 165, 116, 0.3);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(212, 165, 116, 0.5);
 }
 
 /* ──── Selection ──── */
 ::selection {
-  background: rgba(41, 98, 255, 0.2);
-  color: #f8fafc;
+  background: rgba(212, 165, 116, 0.2);
+  color: #FFFFFF;
 }

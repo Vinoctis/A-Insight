@@ -49,7 +49,7 @@ export default function HomePage() {
 
         {/* Right Panel */}
         {rightOpen && (
-          <aside className="w-[300px] shrink-0 border-l border-border bg-[#0c0e12] overflow-y-auto h-[calc(100vh-56px)] p-4 space-y-5">
+          <aside className="w-[300px] shrink-0 border-l border-border bg-sidebar overflow-y-auto h-[calc(100vh-56px)] p-4 space-y-5">
             <NewsFeed />
             <SectorRanking />
             <FundFlow />
